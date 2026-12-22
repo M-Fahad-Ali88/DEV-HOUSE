@@ -1,0 +1,5 @@
+Column,Original Type,Test Type,Maximum Absolute Error
+Open,float64,float32,1.5258788778282906e-05
+High,float64,float32,3.0517554932885105e-05
+Low,float64,float32,3.8146932439531156e-06
+Close,float64,float32,1.5258777352755715e-05

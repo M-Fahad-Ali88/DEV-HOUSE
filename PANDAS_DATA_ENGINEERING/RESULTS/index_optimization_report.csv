@@ -1,0 +1,6 @@
+Metric,Value
+Boolean Filtering Time,0.012397099999361672
+DatetimeIndex Retrieval Time,7.949999962875154e-05
+Original Memory (MB),85.83110618591309
+Indexed Memory (MB),85.83098030090332
+Records Retrieved,1001.0

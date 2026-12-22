@@ -1,0 +1,52 @@
+PANDAS_DATA_ENGINEERING — Main Theoretical Concepts
+1. Pandas Data Structures
+- Series: One-dimensional labeled data structure.
+- DataFrame: Two-dimensional tabular data structure.
+- Index: Labels used to identify and access rows.
+2. DataFrame Internals
+- Rows and columns organization.
+- Column data types (dtypes).
+- Underlying NumPy arrays.
+- Internal memory management and storage.
+3. Boolean Indexing
+- Filtering records using conditions.
+- Comparison operators (>, <, ==, !=).
+- Combining conditions using AND (&), OR (|), and NOT (~).
+- Applying Boolean masks to large datasets.
+4. Index Optimization
+- RangeIndex
+- DatetimeIndex
+- MultiIndex
+- Index sorting and efficient data retrieval.
+- Indexing versus filtering.
+5. Numeric Downcasting
+- Converting larger numeric types into smaller types.
+- int64 → int32 → int16 → int8.
+- float64 → float32.
+- Reducing RAM consumption while preserving numerical accuracy.
+6. Categorical Data Types
+- Converting repeated string values into categories.
+- Category codes and dictionaries.
+- Reducing memory usage.
+- Choosing suitable categorical columns.
+7. Memory Profiling
+- Measuring DataFrame memory consumption.
+- memory_usage(deep=True).
+- Identifying memory-intensive columns.
+- Comparing memory before and after optimization.
+8. Vectorization
+- Performing operations on entire columns.
+- Using NumPy and Pandas vectorized expressions.
+- Avoiding unnecessary Python loops.
+- Improving processing speed.
+9. Row-wise Operations
+- Understanding iterrows().
+- Understanding .apply(axis=1).
+- Limitations of row-wise processing.
+- Replacing row-wise operations with vectorized expressions.
+10. Large Dataset Processing
+- Reading multi-million-row CSV files.
+- Using read_csv().
+- Processing data with chunksize.
+- Managing RAM during data ingestion.
+Main objective: Efficiently process millions of financial records by minimizing memory consumption, optimizing indexing, and replacing slow row-wise operations with vectorized Pandas operations.
