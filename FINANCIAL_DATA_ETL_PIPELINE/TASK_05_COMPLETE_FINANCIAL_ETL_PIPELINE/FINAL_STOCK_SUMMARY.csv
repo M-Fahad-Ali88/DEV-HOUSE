@@ -1,0 +1,6 @@
+,Price,Price,Price,Volume,Volume
+,mean,max,min,sum,mean
+Symbol,,,,,
+AAPL,194.5,199.0,190.0,13400,1340.0
+GOOGL,284.5,289.0,280.0,13400,1340.0
+MSFT,424.5,429.0,420.0,13400,1340.0
