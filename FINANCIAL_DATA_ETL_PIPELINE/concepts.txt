@@ -1,0 +1,674 @@
+FINANCIAL_DATA_ETL_PIPELINE
+Phase 1: Theoretical Concepts
+Before writing any Python code, we will understand the concepts behind today's task. Our goal is to understand how financial market data is cleaned, grouped, transformed, and combined using Pandas.
+
+Today's theoretical topics:
+1. Structural ETL Transformations
+2. GroupBy: Split-Apply-Combine Mechanics
+3. Multi-Index Mapping
+4. DataFrame Merge and Join Operations
+5. Time-Series Interpolation
+6. Forward Fill and Missing Market Ticks
+1. Structural ETL Transformations
+ETL stands for Extract, Transform, Load.
+
+ETL is a data engineering process used to collect raw data, clean and transform it, and store the final results.
+
+It has three stages:
+EXTRACT
+Retrieve raw financial data from CSV files, APIs, or databases.
+TRANSFORM
+Clean missing values, correct data types, group records, and merge datasets.
+LOAD
+Save the processed data into CSV files, databases, or data warehouses.
+Financial example:
+
+Suppose we receive raw stock market data:
+Symbol	Price	Volume
+AAPL	190	1000
+AAPL	NaN	1200
+AAPL	192	1500
+During transformation, we handle missing prices and validate the records.
+
+The cleaned dataset is then stored for further analysis.
+
+Key point: ETL converts raw data into structured, reliable, and usable data.
+2. GroupBy: Split-Apply-Combine Mechanics
+GroupBy is one of the most important Pandas operations.
+
+It allows us to divide a dataset into groups and perform calculations on each group independently.
+
+It follows three stages:
+A. Split
+Divide the dataset according to a particular column.
+
+Example: Divide financial records according to stock symbols.
+B. Apply
+Perform calculations on each group.
+
+Examples:
+- Average stock price.
+- Maximum stock price.
+- Minimum stock price.
+- Total trading volume.
+C. Combine
+Combine the calculated results into a new DataFrame or Series.
+Split-Apply-Combine workflow
+Original DataFrame
+
+AAPL, GOOGL, MSFT records
+AAPL
+
+Group 1
+GOOGL
+
+Group 2
+MSFT
+
+Group 3
+Apply Aggregations
+
+Mean, Maximum, Minimum, Sum
+Combined Aggregation Results
+Example:
+df.groupby("Symbol")["Price"].mean()
+This calculates the average price separately for every stock.
+
+Multiple aggregations:
+df.groupby("Symbol").agg({
+    "Price": ["mean", "min", "max"],
+    "Volume": ["sum", "mean"]
+})
+Key point: GroupBy helps analyze large datasets by categories without manually separating records.
+3. Multi-Index Mapping
+A normal DataFrame generally uses one index to identify rows.
+
+A MultiIndex allows us to use multiple index levels.
+
+For example, consider financial market data:
+Symbol	Timestamp	Price
+AAPL	09:00	190
+AAPL	09:01	191
+GOOGL	09:00	280
+GOOGL	09:01	281
+We can create a MultiIndex using:
+df.set_index(["Symbol", "Timestamp"])
+Now the DataFrame has two index levels:
+- Level 1: Symbol
+- Level 2: Timestamp
+Why is this useful?
+
+Imagine that we have thousands of records for different stocks. We can organize them by stock symbol and timestamp.
+
+We can also retrieve specific groups using:
+df.loc["AAPL"]
+Or access a particular stock and timestamp using a tuple:
+df.loc[("AAPL", timestamp)]
+Key point: MultiIndex provides hierarchical organization of complex datasets and makes advanced grouping and selection easier.
+4. DataFrame Merge and Join Operations
+In data engineering, information often comes from multiple sources.
+
+For example:
+
+Dataset A: Apple stock prices
+Timestamp	AAPL
+09:00	190
+09:01	191
+09:02	192
+Dataset B: Google stock prices
+Timestamp	GOOGL
+09:00	280
+09:01	281
+09:03	283
+We need to combine these datasets using their matching timestamps.
+
+Pandas provides two important operations:
+A. Merge
+merge() combines DataFrames using common columns or keys.
+pd.merge(
+    df1,
+    df2,
+    on="Timestamp",
+    how="inner"
+)
+B. Join
+join() combines DataFrames primarily using their indexes.
+df1.join(df2, how="outer")
+Types of joins
+1. Inner Join
+Matching records only
+antondevtips.com
+Returns only records that exist in both datasets.
+
+2. Left Join
+infoworld.com
+Keeps every record from the left dataset.
+
+3. Right Join
+tableplus.com
+Keeps every record from the right dataset.
+
+4. Outer Join
+All records
+documentation.datameer.com
+Keeps all records from both datasets, including unmatched records.
+Key point: Merge and Join allow us to combine different financial datasets into one structured dataset.
+5. Time-Series Interpolation
+A time series is a sequence of data observations recorded over time.
+
+Financial market data is a common example.
+
+Consider:
+Timestamp	Stock Price
+09:00	100
+09:01	NaN
+09:02	104
+The missing value creates a gap in the dataset.
+
+Interpolation estimates missing values using available observations.
+Linear interpolation
+Linear interpolation calculates missing values based on a straight line between known observations.
+
+Formula:
+\[
+y=y_1+\frac{x-x_1}{x_2-x_1}(y_2-y_1)
+\]
+For our example:
+\[
+100+\frac{1}{2}(104-100)=102
+\]
+Result:
+Timestamp	Stock Price
+09:00	100
+09:01	102
+09:02	104
+Pandas implementation:
+df["Price"] = df["Price"].interpolate()
+Key point: Interpolation estimates missing observations using surrounding known values.
+6. Forward Fill and Missing Market Ticks
+Forward fill is another technique for handling missing values.
+
+Instead of calculating an estimated value, it copies the previous available observation.
+
+Example:
+Timestamp	Price
+09:00	100
+09:01	NaN
+09:02	105
+09:03	NaN
+After forward fill:
+Timestamp	Price
+09:00	100
+09:01	100
+09:02	105
+09:03	105
+Pandas implementation:
+df["Price"] = df["Price"].ffill()
+Interpolation vs Forward Fill
+Feature	Interpolation	Forward Fill
+Method	Estimates values	Copies previous value
+Uses future observation	Usually yes	No
+Changes previous value	No	No
+Suitable for	Estimating gaps	Carrying last known observation
+Pandas function	interpolate()	ffill()
+Important financial consideration: A missing market tick does not necessarily mean that a price should be estimated. Forward fill may be appropriate when representing the last known quote, but interpolation can introduce artificial prices that never actually traded.
+7. Complete theoretical revision
+Concept	Main purpose
+ETL	Extract, transform, and load data
+GroupBy	Group records and calculate statistics
+Split-Apply-Combine	Grouping workflow
+MultiIndex	Hierarchical indexing
+Merge	Combine using common columns
+Join	Combine using indexes
+Interpolation	Estimate missing observations
+Forward Fill	Carry previous observations forward
+8. Test your understanding
+Before moving to implementation, try these five questions.
+Theory knowledge check
+5/5 answered
+1. What are the three stages of ETL?
+Extract, Transform, Load
+Evaluate, Transfer, Link
+Export, Test, Load
+Correct — ETL means Extract, Transform, Load.
+2. Which GroupBy stage performs calculations?
+Split
+Apply
+Combine
+Correct — Apply performs calculations such as mean, sum, min, and max.
+3. Which operation creates hierarchical indexing?
+merge()
+interpolate()
+set_index() with multiple columns
+Correct — Multiple index columns create a MultiIndex.
+4. Which join keeps all records from both datasets?
+Inner
+Left
+Outer
+Correct — Outer join preserves matching and unmatched records.
+5. Which method copies the previous available value?
+interpolate()
+ffill()
+bfill()
+Incorrect — Forward fill carries the last known value forward.
+4/5 Correct
+Retry quiz
+Our next phase: Once these concepts are clear, we will create the project folder structure and implement the complete financial time-series ETL pipeline in Python using Pandas and NumPy.
+
+Merge	Combine using common columns
+Join	Combine using indexes
+give me example
+Let's understand the difference between Merge and Join with a simple financial stock market example.
+1. Merge – Combining using common columns
+Suppose we have two DataFrames.
+
+DataFrame 1 – Apple stock
+Timestamp	AAPL_Price
+09:00	190
+09:01	191
+09:02	192
+DataFrame 2 – Google stock
+Timestamp	GOOGL_Price
+09:00	280
+09:01	281
+09:02	282
+Both DataFrames have a common column: Timestamp.
+
+We can merge them using that column.
+
+Python code:
+import pandas as pd
+
+df1 = pd.DataFrame({
+    "Timestamp": ["09:00", "09:01", "09:02"],
+    "AAPL_Price": [190, 191, 192]
+})
+
+df2 = pd.DataFrame({
+    "Timestamp": ["09:00", "09:01", "09:02"],
+    "GOOGL_Price": [280, 281, 282]
+})
+
+result = pd.merge(
+    df1,
+    df2,
+    on="Timestamp",
+    how="inner"
+)
+
+print(result)
+Output:
+Timestamp	AAPL_Price	GOOGL_Price
+09:00	190	280
+09:01	191	281
+09:02	192	282
+Here, Pandas matches records using the common Timestamp column.
+2. Join – Combining using indexes
+Now let's use the same datasets, but this time we will make Timestamp the index.
+
+Python code:
+import pandas as pd
+
+df1 = pd.DataFrame({
+    "AAPL_Price": [190, 191, 192]
+}, index=["09:00", "09:01", "09:02"])
+
+df2 = pd.DataFrame({
+    "GOOGL_Price": [280, 281, 282]
+}, index=["09:00", "09:01", "09:02"])
+
+result = df1.join(
+    df2,
+    how="inner"
+)
+
+print(result)
+Output:
+Index (Timestamp)	AAPL_Price	GOOGL_Price
+09:00	190	280
+09:01	191	281
+09:02	192	282
+Here, Pandas matches records using their indexes instead of a common column.
+3. Main difference
+Merge	Join
+Uses common columns or keys	Primarily uses indexes
+Uses pd.merge()	Uses .join()
+Can specify on	Usually aligns indexes
+More flexible for relational merging	Convenient for index alignment
+Remember this simple rule:
+- Merge: Match columns.
+- Join: Match indexes.
+Both operations combine DataFrames, but the matching mechanism is different.
+
+what is diff bw index and coloumn
+The difference between an Index and a Column in Pandas is simple.
+1. Column
+A column stores actual data or information about a particular attribute.
+
+Example:
+Name	Age	City
+Ali	21	Faisalabad
+Ahmed	22	Lahore
+Hamza	20	Islamabad
+Here:
+- Name is a column.
+- Age is a column.
+- City is a column.
+Each column stores a different type of information.
+2. Index
+An index identifies each row in a DataFrame.
+
+Look at the same DataFrame:
+Index	Name	Age	City
+0	Ali	21	Faisalabad
+1	Ahmed	22	Lahore
+2	Hamza	20	Islamabad
+Here, 0, 1, and 2 are indexes.
+
+By default, Pandas automatically creates a numerical index when you create a DataFrame.
+3. Practical Python example
+import pandas as pd
+
+df = pd.DataFrame({
+    "Name": ["Ali", "Ahmed", "Hamza"],
+    "Age": [21, 22, 20],
+    "City": ["Faisalabad", "Lahore", "Islamabad"]
+})
+
+print(df)
+Output:
+    Name  Age        City
+0    Ali   21  Faisalabad
+1  Ahmed   22      Lahore
+2  Hamza   20   Islamabad
+Accessing columns
+print(df["Name"])
+Accessing rows using index
+print(df.loc[0])
+This returns the row whose index label is 0.
+4. Can we change the index?
+Yes! For example:
+df = df.set_index("Name")
+print(df)
+Output:
+Name (Index)	Age	City
+Ali	21	Faisalabad
+Ahmed	22	Lahore
+Hamza	20	Islamabad
+Now Name is no longer a regular column. It becomes the index.
+5. Quick comparison
+Column	Index
+Stores data	Identifies rows
+Has a column name	Has index labels
+"Access using df[""Name""]"	Access using df.loc[0]
+Can contain values	Can contain numbers, strings, dates, etc.
+Easy way to remember
+Column = WHAT
+What information is stored? Name, Age, Price, Volume.
+Index = WHICH ROW
+Which particular record do we want to access?
+Important for today's ETL project: We will use Timestamp as an index when aligning financial time-series data using .join().
+
+Complete Summary — Pandas Financial Data Engineering (All 5 Tasks)
+Your project, FINANCIAL_DATA_ETL_PIPELINE, covered five important areas of Pandas and financial data engineering.
+
+The main objective was to learn how raw financial market data is extracted, cleaned, transformed, analyzed, combined, and exported into useful datasets.
+Task 01 — Financial Time Series ETL
+Completed
+Folder: TASK_01_FINANCIAL_TIME_SERIES_ETL
+Theory
+ETL stands for:
+- Extract: Collect raw financial data.
+- Transform: Clean and process the data.
+- Load: Save the processed data into a file or database.
+Concepts learned
+Concept	Purpose
+pd.DataFrame()	Create a DataFrame
+pd.to_datetime()	Convert timestamps into datetime format
+sort_values()	Sort financial records
+isnull().sum()	Detect missing values
+groupby()	Process each stock separately
+interpolate()	Estimate missing numerical values
+ffill()	Fill missing values using the previous value
+bfill()	Fill missing values using the next value
+to_csv()	Export data to CSV
+Practical work
+We created financial data for three stocks:
+- AAPL
+- GOOGL
+- MSFT
+Initially, the dataset contained 7 missing Price values.
+
+We used linear interpolation separately for each stock to fill the missing prices.
+
+Result:
+- Original records: 30
+- Missing prices before cleaning: 7
+- Missing prices after cleaning: 0
+Output file: CLEANED_MARKET_DATA.csv
+Task 02 — GroupBy and MultiIndex Aggregation
+Completed
+Folder: TASK_02_GROUPBY_AND_MULTIINDEX_AGGREGATION
+Theory
+Aggregation means calculating summarized information from a dataset.
+
+For example, instead of examining every stock price individually, we can calculate the average, maximum, minimum, and total trading volume for each stock.
+Concepts learned
+Concept	Purpose
+groupby()	Group records by stock symbol
+agg()	Perform multiple aggregation operations
+mean()	Calculate average
+max()	Find maximum value
+min()	Find minimum value
+sum()	Calculate total
+set_index()	Set columns as index
+MultiIndex	Create an index with multiple levels
+groupby(level=)	Group using an index level
+Practical work
+We grouped financial records by Symbol and calculated:
+- Average Price
+- Maximum Price
+- Minimum Price
+- Total Volume
+- Average Volume
+Results
+Symbol	Average Price	Max Price	Min Price	Total Volume
+AAPL	194.5	199	190	13,400
+GOOGL	284.5	289	280	13,400
+MSFT	424.5	429	420	13,400
+We also created a MultiIndex using:
+set_index(["Symbol", "Timestamp"])
+This allows us to organize financial records using both stock symbol and timestamp.
+
+Output files:
+- STOCK_AGGREGATION_RESULTS.csv
+- MULTIINDEX_FINANCIAL_DATA.csv
+Task 03 — Financial DataFrame Merge and Join
+Completed
+Folder: TASK_03_FINANCIAL_DATAFRAME_MERGE_AND_JOIN
+Theory
+Merge and Join are used to combine information from multiple DataFrames.
+
+For example:
+
+One DataFrame contains stock prices, while another contains company names.
+
+We combine them using a common column such as Symbol.
+Concepts learned
+Concept	Purpose
+pd.merge()	Combine DataFrames
+"how=""inner"""	Keep matching records only
+"how=""left"""	Keep all left records
+"how=""right"""	Keep all right records
+"how=""outer"""	Keep all records from both sides
+DataFrame.join()	Combine DataFrames using indexes
+set_index()	Prepare indexes for joining
+Practical work
+We created two DataFrames.
+
+Left DataFrame:
+Symbol	Price
+AAPL	190
+GOOGL	280
+MSFT	420
+Right DataFrame:
+Symbol	Company
+AAPL	Apple
+GOOGL	Alphabet
+TSLA	Tesla
+We performed four types of merges.
+Merge comparison
+Merge Type	Result
+Inner	AAPL, GOOGL
+Left	AAPL, GOOGL, MSFT
+Right	AAPL, GOOGL, TSLA
+Outer	AAPL, GOOGL, MSFT, TSLA
+We also performed an index-based Join.
+
+An important concept: unmatched records produce NaN values where information is unavailable.
+
+Output files:
+- INNER_MERGE.csv
+- LEFT_MERGE.csv
+- RIGHT_MERGE.csv
+- OUTER_MERGE.csv
+- JOINED_FINANCIAL_DATA.csv
+Task 04 — Advanced Time Series Transformations
+Completed
+Folder: TASK_04_ADVANCED_TIME_SERIES_TRANSFORMATIONS
+Theory
+Time Series Data is data collected at different points in time.
+
+Financial market prices are time series because stock prices change over time.
+
+We learned how to calculate moving averages and summarize financial data into larger time intervals.
+Concepts learned
+Concept	Purpose
+rolling()	Create a sliding calculation window
+rolling(window=3)	Calculate using 3 records
+rolling(window=5)	Calculate using 5 records
+mean()	Calculate average
+resample()	Convert data into different time intervals
+groupby()	Process each stock separately
+agg()	Calculate multiple summaries
+Practical work
+1. Three-record rolling average
+rolling(window=3).mean()
+Calculates the average of three consecutive records.
+
+2. Five-record moving average
+rolling(window=5).mean()
+Calculates the average using five consecutive records.
+
+For example:
+\[
+\frac{190+191+192+193+194}{5}=192
+\]
+The next window moves forward by one record:
+\[
+\frac{191+192+193+194+195}{5}=193
+\]
+3. Five-minute resampling
+resample("5min").mean()
+Combines one-minute financial records into five-minute intervals.
+Resampling results
+Symbol	09:00 Interval	09:05 Interval
+AAPL	192	197
+GOOGL	282	287
+MSFT	422	427
+4. Time-based aggregation
+
+We calculated:
+- Average price
+- Maximum price
+- Minimum price
+- Total trading volume
+Output files:
+- FINANCIAL_ROLLING_MOVING_AVERAGES.csv
+- FINANCIAL_RESAMPLED_DATA.csv
+- FINANCIAL_TIME_AGGREGATION.csv
+Task 05 — Complete Financial ETL Pipeline
+Completed
+Folder: TASK_05_COMPLETE_FINANCIAL_ETL_PIPELINE
+Theory
+A complete ETL pipeline combines multiple data engineering operations into one automated workflow.
+
+Instead of performing extraction, cleaning, aggregation, merging, and transformation separately, we integrate them into a single program.
+Pipeline workflow
+1. Extract financial data
+   
+   Generate raw financial market records.
+2. Clean financial data
+   
+   Detect and handle missing values using interpolation and filling.
+3. Perform aggregation
+   
+   Calculate average, maximum, minimum, and total volume.
+4. Merge company information
+   
+   Combine stock prices with company names.
+5. Calculate moving averages
+   
+   Apply a five-record rolling average separately for each stock.
+6. Perform resampling
+   
+   Convert one-minute data into five-minute intervals.
+7. Create MultiIndex
+   
+   Organize records using Symbol and Timestamp.
+8. Export datasets
+   
+   Save the final processed data into CSV files.
+9. Verify pipeline
+   
+   Check record counts, stock counts, and missing values.
+Final verification
+Verification	Result
+Total records	30
+Total stocks	3
+Missing original data values	0
+Missing moving average values	12
+Execution errors	0
+The 12 missing moving averages are expected because each stock needs five records before its first five-record rolling average can be calculated.
+
+Output files:
+- FINAL_FINANCIAL_DATA.csv
+- FINAL_STOCK_SUMMARY.csv
+- FINAL_RESAMPLED_DATA.csv
+- FINAL_MULTIINDEX_DATA.csv
+Complete project concepts revision
+This table brings together the most important Pandas functions you practiced.
+Pandas function	What it does
+pd.DataFrame()	Creates a DataFrame
+pd.to_datetime()	Converts data into datetime
+sort_values()	Sorts records
+isnull()	Detects missing values
+interpolate()	Estimates missing numerical values
+ffill()	Fills using previous values
+bfill()	Fills using next values
+groupby()	Groups records
+agg()	Performs aggregation
+mean()	Calculates average
+max()	Finds maximum
+min()	Finds minimum
+sum()	Calculates total
+set_index()	Sets index columns
+pd.merge()	Merges DataFrames
+join()	Joins DataFrames
+rolling()	Calculates sliding-window statistics
+resample()	Changes time intervals
+nunique()	Counts unique values
+to_csv()	Exports CSV files
+Final learning outcome
+After completing these five tasks, you have practiced:
+1. Financial data extraction and cleaning.
+2. Missing-value handling.
+3. Grouping and statistical aggregation.
+4. MultiIndex data organization.
+5. DataFrame merging and joining.
+6. Time-series analysis.
+7. Rolling and moving averages.
+8. Time-based resampling.
+9. CSV data export.
+10. Building and verifying a complete ETL pipeline.
+Overall: You have completed a practical Pandas project covering the fundamentals of financial data engineering, from raw data to processed and exported datasets.

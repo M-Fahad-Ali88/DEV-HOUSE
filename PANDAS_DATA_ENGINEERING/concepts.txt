@@ -50,3 +50,91 @@ PANDAS_DATA_ENGINEERING — Main Theoretical Concepts
 - Processing data with chunksize.
 - Managing RAM during data ingestion.
 Main objective: Efficiently process millions of financial records by minimizing memory consumption, optimizing indexing, and replacing slow row-wise operations with vectorized Pandas operations.
+
+Task 01 — Data Ingestion and Memory Profiling
+Data Ingestion: The process of collecting, importing, and loading data from external sources such as CSV files into a Pandas DataFrame.
+
+DataFrame: A two-dimensional data structure in Pandas consisting of rows and columns.
+
+Series: A one-dimensional labeled array that represents a single column of a DataFrame.
+
+Data Types (Dtypes): Define the type of values stored in each column, such as integers, floating-point numbers, strings, and dates.
+
+Memory Profiling: The process of measuring how much RAM a DataFrame consumes.
+
+memory_usage(deep=True): Measures memory consumption, including the memory used by objects such as strings.
+Task 02 — Dtype Optimization and Downcasting
+Dtype Optimization: Selecting appropriate data types to minimize memory consumption while preserving data accuracy.
+
+Downcasting: Converting a data type into a smaller compatible type.
+
+Examples:
+- int64 → int32
+- int32 → int16
+- float64 → float32
+Numeric Precision: The accuracy with which numerical values are represented.
+
+Datetime Conversion: Converting date and time strings into Pandas datetime types to enable time-based operations.
+
+Memory Reduction: Reducing RAM usage by selecting smaller data types that can safely store the required values.
+Task 03 — Categorical Optimization
+Categorical Data: Data containing a limited number of unique values repeated throughout a column.
+
+Category: Pandas stores unique values separately and represents each record using an integer code.
+
+Category Codes: Integer representations assigned to unique categorical values.
+
+Categorical Dtype: A Pandas data type designed for columns containing repeated values.
+
+Memory Optimization: Categorical encoding reduces memory consumption by avoiding repeated storage of the same string values.
+
+Filtering Performance: Categorical columns can improve filtering performance because comparisons can operate on encoded values.
+Task 04 — Vectorization and Boolean Indexing
+Vectorization: Performing operations on entire arrays or columns instead of processing individual rows one at a time.
+
+Row-wise Processing: Processing DataFrame records individually using techniques such as iterrows() or .apply(axis=1).
+
+Boolean Indexing: Selecting DataFrame records based on conditions that evaluate to True or False.
+
+Boolean Masks: Arrays of Boolean values used to identify records that satisfy specific conditions.
+
+Logical Operators:
+- & — AND
+- | — OR
+- ~ — NOT
+Element-wise Operations: Applying mathematical operations to corresponding elements of arrays or columns.
+
+Performance Optimization: Vectorized operations generally execute faster than Python-level row-by-row processing.
+Task 05 — Index Optimization and Benchmarking
+Index: A data structure used to identify and retrieve DataFrame records.
+
+RangeIndex: The default integer-based index in Pandas, usually starting from zero.
+
+DatetimeIndex: An index that uses date and time values instead of ordinary integer labels.
+
+Indexing: Assigning an appropriate index to a DataFrame to support efficient data retrieval.
+
+Boolean Filtering: Retrieving records by evaluating conditions against DataFrame columns.
+
+.loc[]: A Pandas label-based indexing method used to select rows and columns.
+
+Sorting: Arranging records in a specific order. A sorted DatetimeIndex supports efficient time-based slicing.
+
+Benchmarking: Measuring and comparing the execution time of different approaches to determine their performance.
+
+time.perf_counter(): A Python function used for measuring execution time with high-resolution timing.
+Overall Concepts Covered
+1. Pandas Series and DataFrames.
+2. DataFrame structure and data types.
+3. Data ingestion.
+4. Memory profiling.
+5. Numeric downcasting.
+6. Numeric precision.
+7. Categorical encoding.
+8. Vectorization.
+9. Boolean indexing and masks.
+10. Logical operators.
+11. RangeIndex and DatetimeIndex.
+12. Label-based indexing.
+13. Performance benchmarking.
+14. Memory optimization.
