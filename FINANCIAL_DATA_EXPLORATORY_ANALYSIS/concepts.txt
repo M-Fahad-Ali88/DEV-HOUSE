@@ -1,0 +1,267 @@
+Theoretical concepts
+Our project focuses on understanding transformed financial datasets before making further analysis.
+1. Exploratory Data Analysis (EDA)
+EDA means examining a dataset to understand its structure, patterns, missing values, and unusual observations.
+
+Example:
+import pandas as pd
+
+data = pd.DataFrame({
+    "AAPL": [190, 192, 195, 193, 198],
+    "MSFT": [370, 372, 375, 374, 380]
+})
+
+print(data.describe())
+print(data.info())
+
+
+Important operations:
+- head() – displays first rows.
+- info() – displays dataset information.
+- describe() – calculates statistical summaries.
+- isnull() – identifies missing values.
+2. Statistical Distribution Metrics
+These metrics describe how financial values are distributed.
+Metric	Meaning
+Mean	Average value
+Median	Middle value
+Standard Deviation	Data variability
+Variance	Squared variability
+Skewness	Distribution asymmetry
+Kurtosis	Distribution tail characteristics
+Example:
+print(data["AAPL"].mean())
+print(data["AAPL"].median())
+print(data["AAPL"].std())
+print(data["AAPL"].var())
+
+
+3. Correlation Matrix
+Correlation measures how two financial assets move in relation to each other.
+Drag points
+2468102468\(X\)\(Y\)
+
+
+
+
+
+Linear correlation is positive (r = 0.98).
+
+NegativeNear zeroPositive
+
+
+
+
+
+
+
+
+
+
+Give feedback
+
+Correlation ranges from -1 to +1:
+- +1: Perfect positive correlation.
+- 0: No linear correlation.
+- -1: Perfect negative correlation.
+Example:
+print(data.corr())
+
+
+4. Moving Averages
+A moving average calculates the average of values over a rolling window.
+
+For example, a 3-day moving average:
+\[
+MA_3 = \frac{P_1+P_2+P_3}{3}
+\]
+
+Python:
+data["AAPL_MA"] = data["AAPL"].rolling(window=3).mean()
+
+print(data)
+
+
+5. Outlier Detection
+Outliers are observations that differ significantly from normal data patterns.
+
+A common method is the IQR (Interquartile Range).
+\[
+IQR = Q3-Q1
+\]
+
+\[
+Lower = Q1-1.5(IQR)
+\]
+
+\[
+Upper = Q3+1.5(IQR)
+\]
+
+Observations outside these boundaries are potential outliers.
+6. Matplotlib
+Matplotlib is used to create charts and customize their appearance.
+
+Example:
+import matplotlib.pyplot as plt
+
+plt.plot(data["AAPL"])
+plt.title("AAPL Price Movement")
+plt.xlabel("Days")
+plt.ylabel("Price")
+plt.show()
+
+
+7. Seaborn
+Seaborn provides statistical visualizations with less code.
+
+Example:
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+sns.histplot(data["AAPL"], kde=True)
+plt.show()
+
+
+8. High-Definition Chart Export
+Charts can be exported as high-resolution PNG files.
+plt.savefig("CHART.png", dpi=300, bbox_inches="tight")
+
+
+dpi=300 provides high-resolution output suitable for reports.
+
+Main concepts
+Pearson correlation: Measures linear relationships between two assets.
+
+Spearman correlation: Measures relationships based on ranked values.
+
+Covariance: Measures whether two assets move together or in opposite directions.
+
+Correlation interpretation:
+Value	Relationship
++1	Perfect positive
++0.5	Moderate positive
+0	No linear relationship
+-0.5	Moderate negative
+-1	Perfect negative
+
+Outlier Detection and Analysis
+Objective: Identify unusually high or low financial values in each asset's Price and Volume columns using the IQR method and Z-score analysis.
+1. Theory
+IQR (Interquartile Range) measures the spread of the middle 50% of data.
+\[
+IQR = Q3 - Q1
+\]
+
+Outlier boundaries:
+\[
+Lower = Q1 - 1.5(IQR)
+\]
+
+\[
+Upper = Q3 + 1.5(IQR)
+\]
+
+Any value below the lower boundary or above the upper boundary is classified as an outlier.
+
+Z-score measures how far a value is from the mean in standard deviations. A common rule flags values with an absolute Z-score greater than 3.
+
+We will analyze each asset separately because their price ranges are different.
+
+Financial Data Visualization
+Task 05 completed
+Your outlier analysis is complete. Now we will create the final visualization task using Matplotlib and Seaborn.
+
+This task will convert your analysis results into high-resolution charts so you can visually understand price trends, moving averages, distributions, volume patterns, and correlations.
+What we will generate
+1. Correlation Heatmap — relationship between AAPL, GOOGL, and MSFT prices.
+2. Price Distribution Plot — histograms and KDE curves for each asset.
+3. Price Boxplots — comparison of price ranges and potential outliers.
+4. Moving Average Charts — actual prices alongside SMA 3, SMA 5, and SMA 7.
+5. Multi-axis Time-Series Charts — price and trading volume together for each asset.
+All charts will be exported as PNG files at 300 DPI.
+
+
+Final Project Summary
+1. Project overview
+Project: FINANCIAL_DATA_EXPLORATORY_ANALYSIS
+
+Objective: Perform exploratory analysis on financial market data to understand its structure, statistical properties, relationships between assets, price trends, outliers, and visual patterns.
+
+Input dataset:
+FINAL_FINANCIAL_DATA.csv
+- Total records: 30
+- Total columns: 6
+- Assets: AAPL, GOOGL, MSFT
+- Records per asset: 10
+2. Technical tasks completed
+Task 01 — Financial Data Exploration
+PASS
+
+Concepts covered:
+- Dataset loading and inspection
+- Data types and dataset shape
+- Missing-value analysis
+- Asset distribution
+- Descriptive statistics and grouping
+Important result: 12 missing values in Moving_Average, caused by the initial periods of the five-period rolling calculation.
+Task 02 — Statistical Distribution Analysis
+PASS
+
+Concepts covered:
+- Mean and median
+- Variance and standard deviation
+- Skewness and kurtosis
+- Quartiles and interquartile range
+- Mode and distribution interpretation
+Important result: All three assets have symmetrical price distributions, with zero skewness and negative excess kurtosis (-1.2).
+Task 03 — Cross-Asset Correlation
+PASS
+
+Concepts covered:
+- Pivot tables
+- Pearson correlation
+- Spearman correlation
+- Covariance matrix
+- Relationship analysis
+Important result: All asset pairs have Pearson and Spearman correlation of 1.0, indicating identical increasing patterns in this dataset.
+Task 04 — Moving Average Analysis
+PASS
+
+Concepts covered:
+- Simple Moving Average (SMA)
+- SMA 3, SMA 5 and SMA 7
+- Moving-average comparison
+- Bullish and bearish crossover concepts
+- Trading signal identification
+Important result: All assets produced HOLD signals. No crossovers were detected because prices increased consistently.
+Task 05 — Outlier Detection and Analysis
+PASS
+
+Concepts covered:
+- Interquartile Range (IQR)
+- Lower and upper outlier boundaries
+- Z-score detection
+- Price and volume analysis
+- Outlier reporting
+Important result: Neither IQR nor Z-score detected outliers in any asset's price or volume data.
+Task 06 — Financial Data Visualization
+PASS
+
+Concepts covered:
+- Matplotlib
+- Seaborn
+- Correlation heatmaps
+- Histograms and KDE
+- Boxplots
+- Moving-average charts
+- Price and volume charts
+Important result: Successfully generated 9 PNG charts at 300 DPI.
+
+1. Understand the dataset before analysis.
+2. Measure statistical characteristics.
+3. Identify relationships between financial assets.
+4. Analyze price trends using moving averages.
+5. Detect unusual observations.
+6. Communicate findings through visualizations.
+One important limitation: Your dataset contains only 30 synthetic records. The perfect correlations and absence of detected outliers describe this particular dataset; they should not be interpreted as reliable real-world investment conclusions.
