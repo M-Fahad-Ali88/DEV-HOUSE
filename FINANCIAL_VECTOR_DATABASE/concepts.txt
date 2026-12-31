@@ -1,0 +1,780 @@
+FINANCIAL VECTOR DATABASE
+Theoretical Foundation — PostgreSQL + pgvector
+Before implementation, we need to understand the three main theoretical areas of this project:
+1. Relational vector extensions.
+2. Storing dense numerical embeddings in PostgreSQL using pgvector.
+3. Structural vector indexing.
+These concepts will form the foundation of our independent Financial Vector Database project.
+1. Relational Vector Extensions
+1.1 What is a relational database?
+A relational database stores information in tables consisting of rows and columns.
+
+For example, a financial database might contain:
+ID	Symbol	Price	Volume
+1	AAPL	190.50	120000
+2	MSFT	420.75	95000
+3	GOOGL	175.20	85000
+Each row represents a financial record.
+
+PostgreSQL is a relational database management system (RDBMS) that allows us to store, retrieve, update, and manage structured information using SQL.
+1.2 What is a database extension?
+A database extension adds additional functionality to an existing database system.
+
+PostgreSQL supports extensions that introduce new data types, functions, operators, and other capabilities.
+
+Examples:
+- PostGIS: geographical data processing.
+- pg_trgm: similarity matching using trigrams.
+- pgvector: numerical vector storage and similarity search.
+1.3 What is pgvector?
+pgvector is an open-source PostgreSQL extension that enables database systems to store and search numerical vectors.
+
+Normally, PostgreSQL handles data types such as:
+INTEGER
+FLOAT
+VARCHAR
+DATE
+BOOLEAN
+
+
+With pgvector, we can introduce:
+VECTOR(3)
+
+
+This allows PostgreSQL to store a vector containing three numerical dimensions.
+
+Important concept: pgvector does not replace PostgreSQL. It extends PostgreSQL with vector-related functionality.
+2. Dense Numerical Embeddings
+This is one of the most important concepts in your project.
+2.1 What is a vector?
+A vector is an ordered collection of numerical values.
+
+For example:
+\[
+V=[0.25,\ 0.75,\ 0.40]
+\]
+
+This vector contains three dimensions.
+
+Each number represents a particular feature or characteristic.
+
+In financial data, we might represent a record using:
+\[
+V=[Price,\ Volume,\ MovingAverage]
+\]
+
+Example:
+\[
+V=[190.50,\ 120000,\ 188.75]
+\]
+
+2.2 What is an embedding?
+An embedding is a numerical representation of an object, record, or piece of information.
+
+Embeddings allow mathematical operations to compare representations of different objects.
+
+For example:
+- A financial record can be represented numerically.
+- A sentence can be represented numerically.
+- An image can be represented numerically.
+In our project, we will initially create numerical feature vectors from financial records.
+
+Later, actual ML/AI models could generate learned embeddings from financial data.
+2.3 What does dense mean?
+A dense vector is a vector in which most or all dimensions contain numerical values.
+
+Example:
+\[
+V=[0.12,\ 0.45,\ 0.89,\ 0.33,\ 0.71]
+\]
+
+A sparse vector contains many zero values.
+
+Example:
+\[
+V=[0,\ 0.45,\ 0,\ 0,\ 0.71]
+\]
+
+pgvector supports both dense and sparse vector representations, although our initial implementation will focus on dense vectors.
+2.4 How does PostgreSQL store a dense vector?
+First, enable the extension:
+CREATE EXTENSION vector;
+
+
+Then create a table:
+CREATE TABLE financial_embeddings (
+    id SERIAL PRIMARY KEY,
+    symbol VARCHAR(20),
+    embedding VECTOR(3)
+);
+
+
+Let's understand the structure.
+Component	Purpose
+id	Unique record identifier
+symbol	Financial instrument identifier
+embedding	Numerical vector
+VECTOR(3)	Three-dimensional vector
+Insert an example:
+INSERT INTO financial_embeddings
+(symbol, embedding)
+VALUES
+('AAPL', '[0.25, 0.75, 0.40]');
+
+
+Retrieve the record:
+SELECT * FROM financial_embeddings;
+
+
+PostgreSQL will store the vector alongside conventional relational information.
+2.5 Why store vectors in PostgreSQL?
+Without vector storage, we might need to maintain separate systems for:
+- Financial records.
+- Numerical embeddings.
+- Vector similarity operations.
+With pgvector, we can keep relational data and vectors together.
+
+Benefits include:
+1. Relational database functionality.
+2. SQL-based vector operations.
+3. Transaction support.
+4. Database-level indexing.
+5. Integration with Python applications.
+3. Vector Similarity and Distance
+Before understanding vector indexing, we need to understand how similarity is calculated.
+
+A vector database is useful because it can identify vectors that are close or similar to one another.
+
+Consider two vectors:
+\[
+A=[1,2,3]
+\]
+
+\[
+B=[2,3,4]
+\]
+
+We can compare these vectors using different mathematical distance and similarity measures.
+3.1 Euclidean Distance
+Euclidean distance measures the straight-line distance between two vectors.
+
+Formula:
+\[
+d(A,B)=\sqrt{\sum_{i=1}^{n}(A_i-B_i)^2}
+\]
+
+For our example:
+\[
+d(A,B)=\sqrt{(1-2)^2+(2-3)^2+(3-4)^2}
+\]
+
+\[
+d(A,B)=\sqrt{3}
+\]
+
+A smaller distance indicates that the vectors are closer.
+3.2 Cosine Similarity
+Cosine similarity measures the angle between two vectors.
+\[
+Cos(A,B)=\frac{A\cdot B}{||A||||B||}
+\]
+
+Its value ranges from -1 to 1.
+- 1: Same direction.
+- 0: Orthogonal vectors.
+- -1: Opposite directions.
+It is particularly useful when the direction of numerical representations matters more than their magnitude.
+3.3 Inner Product
+The inner product is calculated by multiplying corresponding dimensions and adding the results.
+\[
+A\cdot B=\sum_{i=1}^{n}A_iB_i
+\]
+
+Example:
+\[
+A\cdot B=(1\times2)+(2\times3)+(3\times4)
+\]
+
+\[
+=20
+\]
+
+pgvector supported distance operators
+Operator	Measurement
+<->	Euclidean distance (L2)
+<#>	Negative inner product
+<=>	Cosine distance
+<+>	Manhattan distance
+Remember that cosine distance is calculated as:
+\[
+1-CosineSimilarity
+\]
+
+4. Structural Vector Indexing
+This is the third major theoretical area.
+4.1 What is an index?
+In a conventional database, an index helps retrieve records more efficiently.
+
+Imagine a book containing 500 pages.
+
+Without an index, you may need to search through every page to find a topic.
+
+With an index, you can locate the relevant page more quickly.
+
+Database indexing follows a similar principle.
+4.2 Why do we need vector indexing?
+Suppose our database contains:
+- 1,000 financial vectors.
+- 100,000 financial vectors.
+- 1 million financial vectors.
+If we compare a query vector against every stored vector, the computational cost increases with the number of records.
+
+Vector indexing helps reduce the number of comparisons needed to identify nearby vectors.
+4.3 What is ANN?
+ANN stands for Approximate Nearest Neighbor.
+
+It is a search technique designed to identify vectors that are approximately closest to a query vector without necessarily examining every stored vector.
+
+The main advantage is improved search performance on large datasets.
+
+The trade-off is that approximate search can occasionally miss the exact nearest neighbor.
+4.4 HNSW Index
+Important project concept
+HNSW stands for:
+
+Hierarchical Navigable Small World.
+
+It is a graph-based approximate nearest-neighbor indexing algorithm.
+sidjain1412.github.io
+
+
+HNSW organizes vectors into multiple graph layers.
+
+Conceptually:
+- Upper layers provide long-range navigation.
+- Lower layers provide more detailed navigation.
+- The search moves through connected nodes to find nearby vectors.
+Instead of comparing every vector, the algorithm navigates through the graph to find promising candidates.
+
+PostgreSQL implementation:
+CREATE INDEX financial_embedding_hnsw
+ON financial_embeddings
+USING hnsw (embedding vector_l2_ops);
+
+
+Here:
+Component	Meaning
+CREATE INDEX	Creates an index
+financial_embedding_hnsw	Index name
+USING hnsw	Selects HNSW algorithm
+embedding	Vector column
+vector_l2_ops	Euclidean distance operator class
+4.5 IVFFlat Index
+IVFFlat stands for Inverted File with Flat compression.
+
+It divides the vector space into groups called lists.
+velodb.io
+
+
+The basic process:
+1. Organize vectors into clusters.
+2. Assign vectors to their nearest cluster.
+3. Identify relevant clusters during searching.
+4. Search within selected clusters.
+PostgreSQL implementation:
+CREATE INDEX financial_embedding_ivfflat
+ON financial_embeddings
+USING ivfflat (embedding vector_l2_ops)
+WITH (lists = 10);
+
+
+4.6 HNSW vs IVFFlat
+Feature	HNSW	IVFFlat
+Structure	Graph	Clusters/lists
+Search	Graph navigation	Selected cluster search
+Query speed	Generally fast	Depends on probes
+Build time	Generally higher	Generally lower
+Memory	Generally higher	Generally lower
+Training	Not required	Requires data for clustering
+For our initial project, we will focus on HNSW.
+5. Complete Project Architecture
+Now connect all three theoretical areas.
+Financial Numerical Dataset
+
+Price, Volume, Moving Average
+
+Python Feature Processing
+
+Cleaning, scaling and vector preparation
+
+PostgreSQL + pgvector
+
+Relational records and dense vector storage
+
+HNSW Vector Index
+
+Approximate nearest-neighbor search structure
+
+Similarity Search
+
+Find financially similar numerical records
+
+
+6. Important terminology to remember
+Term	Meaning
+RDBMS	Relational Database Management System
+Extension	Additional database functionality
+Vector	Ordered numerical collection
+Embedding	Numerical representation of information
+Dense vector	Vector with mostly non-zero dimensions
+Dimension	Individual numerical component
+Similarity	How closely two representations match
+Distance	Numerical separation between vectors
+ANN	Approximate Nearest Neighbor
+HNSW	Graph-based vector indexing
+IVFFlat	Cluster-based vector indexing
+Index	Structure for improving data retrieval
+7. Test your understanding
+Before implementation, try these five questions.
+Theory knowledge check
+0/5 answered
+
+1. What is the primary purpose of pgvector?
+Replace PostgreSQL
+Add vector storage and similarity-search capabilities
+Create Python embeddings automatically
+
+
+
+2. What does VECTOR(5) represent?
+Five database tables
+Five records
+A vector with five dimensions
+
+
+
+3. Which operator calculates Euclidean distance?
+<->
+<=>
+<#>
+
+
+
+4. What is HNSW based on?
+Relational tables
+Hierarchical graph structure
+CSV partitioning
+
+
+
+5. What does ANN mean?
+Automatic Numerical Normalization
+Advanced Network Nodes
+Approximate Nearest Neighbor
+
+
+
+Check answers
+After this theory: We will implement the independent project step by step, beginning with Task 01 — PostgreSQL and pgvector verification, followed by numerical feature extraction, vector preparation, database insertion, and HNSW indexing.
+
+
+
+FINANCIAL_VECTOR_DATABASE — Complete Theoretical Summary
+Your project consists of 9 tasks. The main objective was to understand how financial data can be converted into numerical vectors, stored in PostgreSQL using pgvector, and searched efficiently using vector similarity techniques.
+
+Task 01 — PostgreSQL and pgvector Setup
+Purpose: Set up the database environment for storing and searching numerical vectors.
+
+PostgreSQL is a relational database management system used to store and manage structured data.
+
+pgvector is a PostgreSQL extension that adds support for storing and searching vectors.
+
+A vector is an ordered collection of numerical values.
+
+The VECTOR data type allows PostgreSQL to store numerical vectors.
+
+Python connects to PostgreSQL using the psycopg library.
+
+The register_vector() function enables Python to work with pgvector values.
+
+What you achieved: Successfully connected Python to PostgreSQL and verified that pgvector was installed and working.
+
+Task 02 — Numerical Feature Extraction
+Purpose: Extract meaningful numerical features from financial data.
+
+Financial data contains information such as stock prices, trading volume and daily price movements.
+
+You generated a synthetic dataset containing 25,000 records and extracted four important features:
+
+Daily Return: Measures the percentage change in price from the previous trading day.
+
+Volume Change: Measures the change in trading volume compared with the previous day.
+
+Price vs MA5: Measures the relationship between the current price and its five-day moving average.
+
+Volatility 5D: Measures price variation over a five-day period.
+
+Important concept: Vectorization
+
+Vectorization means performing operations on entire arrays or columns instead of processing individual values through Python loops.
+
+It generally improves computational performance.
+
+What you achieved: Extracted financial features using NumPy and Pandas and compared vectorized calculations with traditional loops.
+
+Task 03 — Vector Preparation
+Purpose: Convert extracted financial features into standardized numerical vectors.
+
+Each financial record contains four numerical features, so each record becomes a four-dimensional vector.
+
+For example:
+
+[-1.46, -0.42, -0.61, -0.40]
+
+Before creating vectors, you performed:
+
+Missing-value removal.
+
+Feature selection.
+
+Data standardization.
+
+Vector generation.
+
+Standardization
+
+Standardization transforms numerical features into a comparable scale using the Z-score formula:
+
+Z
+=
+X
+−
+μ
+σ
+Z= 
+σ
+X−μ
+​
+ 
+Where:
+
+X
+X = Original value
+
+μ
+μ = Mean
+
+σ
+σ = Standard deviation
+
+This prevents features with larger numerical scales from dominating similarity calculations.
+
+What you achieved: Prepared 24,800 standardized four-dimensional financial vectors.
+
+Task 04 — PostgreSQL Vector Storage
+Purpose: Store prepared financial vectors inside PostgreSQL.
+
+You created a table named financial_records.
+
+The table stores:
+
+Company symbol.
+
+Trading date.
+
+Price.
+
+Trading volume.
+
+Four financial features.
+
+Four-dimensional vector embedding.
+
+Important concepts:
+
+VECTOR(4) defines a vector containing four dimensions.
+
+PRIMARY KEY uniquely identifies each record.
+
+UNIQUE prevents duplicate company and trading-date combinations.
+
+INSERT adds records to the database.
+
+ON CONFLICT handles duplicate records during insertion.
+
+register_vector() enables Python and PostgreSQL to exchange vector values.
+
+What you achieved: Stored all 24,800 prepared financial records in PostgreSQL.
+
+Task 05 — Vector Indexing
+Purpose: Improve the speed of vector similarity searches.
+
+Without an appropriate vector index, PostgreSQL may need to calculate distances against many records.
+
+You implemented two Approximate Nearest Neighbor (ANN) indexing techniques.
+
+1. HNSW — Hierarchical Navigable Small World
+
+Uses a graph-based structure.
+
+Connects nearby vectors through multiple graph layers.
+
+Searches through the graph to find similar vectors.
+
+Usually provides a strong balance between search speed and accuracy.
+
+2. IVFFlat — Inverted File Flat
+
+Divides vectors into clusters.
+
+Searches selected clusters instead of examining every vector.
+
+Uses the lists parameter to control the number of clusters.
+
+Uses probes to control how many clusters are searched.
+
+What you achieved: Created HNSW and IVFFlat indexes to accelerate vector searches.
+
+Task 06 — Advanced Vector Similarity Search
+Purpose: Find financial records that are mathematically similar to a given query vector.
+
+You implemented three similarity metrics.
+
+1. Euclidean Distance (L2)
+
+Measures the straight-line distance between two vectors.
+
+d
+(
+A
+,
+B
+)
+=
+∑
+i
+=
+1
+n
+(
+A
+i
+−
+B
+i
+)
+2
+d(A,B)= 
+i=1
+∑
+n
+​
+ (A 
+i
+​
+ −B 
+i
+​
+ ) 
+2
+ 
+​
+ 
+Smaller distance means greater similarity.
+
+Measures the actual numerical difference between vectors.
+
+2. Cosine Similarity
+
+Measures the angle between two vectors.
+
+Focuses on the direction of vectors.
+
+Less sensitive to differences in their magnitude.
+
+In pgvector, the <=> operator returns cosine distance, so smaller values indicate greater similarity.
+
+3. Inner Product
+
+Measures the product of corresponding vector values and their sum.
+
+Measures alignment and magnitude together.
+
+In pgvector, <#> returns the negative inner product for ascending-order searches.
+
+A larger actual inner product indicates stronger alignment.
+
+What you achieved: Compared the top five similar financial records using all three metrics and observed that different metrics can produce different rankings.
+
+Task 07 — Vector Search Optimization and Performance Benchmarking
+Purpose: Compare the performance of exact and approximate vector searches.
+
+You tested three search approaches:
+
+Exact vector search.
+
+HNSW vector search.
+
+IVFFlat vector search.
+
+Important concepts:
+
+Exact Search: Calculates distances across the complete dataset to find the true nearest neighbours.
+
+Approximate Search: Uses an index to find likely nearest neighbours faster, potentially sacrificing some accuracy.
+
+Benchmarking: Measures the time required to execute searches and compares their performance.
+
+Recall@5
+
+Measures how many of the actual five nearest neighbours are found by approximate search.
+
+R
+e
+c
+a
+l
+l
+@
+5
+=
+Correct neighbours found
+5
+×
+100
+Recall@5= 
+5
+Correct neighbours found
+​
+ ×100
+For example, if approximate search finds all five exact neighbours, recall is 100%.
+
+What you achieved: Compared search speed, execution time and Recall@5. You observed that approximate indexing can significantly reduce search time.
+
+Task 08 — Advanced Vector Index Tuning
+Purpose: Understand how changing index parameters affects search speed and accuracy.
+
+You tested multiple configurations for both HNSW and IVFFlat.
+
+HNSW parameter: ef_search
+
+Controls the size of the candidate list considered during searching.
+
+Lower value: Generally faster search.
+
+Higher value: Generally more candidates and potentially better recall, but slower search.
+
+IVFFlat parameter: probes
+
+Controls how many clusters are searched.
+
+Lower value: Searches fewer clusters and is generally faster.
+
+Higher value: Searches more clusters and can improve recall, but takes more time.
+
+Important concept: Speed vs Accuracy Trade-off
+
+Increasing search effort can improve the chance of finding the true nearest neighbours, but it may increase execution time.
+
+What you achieved: Tested multiple configurations and identified good speed-and-recall trade-offs:
+
+HNSW: ef_search = 10
+
+IVFFlat: probes = 2
+
+Both achieved 100% recall in your tested configurations for the selected dataset and queries, while IVFFlat with one probe achieved 90%.
+
+Task 09 — Financial Vector Search Application
+Purpose: Build a practical application that accepts financial feature values and finds similar historical records.
+
+You developed a Python application that connects to PostgreSQL and performs vector similarity searches.
+
+Application workflow:
+
+Connect to PostgreSQL.
+
+Accept four financial feature values from the user.
+
+Validate the input values.
+
+Standardize the input using the dataset's feature statistics.
+
+Convert the standardized values into a four-dimensional vector.
+
+Execute a similarity search using Euclidean distance.
+
+Retrieve the nearest financial records.
+
+Display their financial information and distances.
+
+Display the PostgreSQL execution plan.
+
+Important concept: Query Vector
+
+A query vector represents the financial characteristics you want to compare against the records already stored in the database.
+
+Important concept: Execution Plan
+
+EXPLAIN ANALYZE helps you understand how PostgreSQL executes a query, including whether it uses a vector index.
+
+What you achieved: Created a working application that accepts user input and retrieves similar financial records from PostgreSQL using pgvector.
+
+Final Project Overview
+FINANCIAL_VECTOR_DATABASE
+9/9
+Tasks completed
+
+24,800
+Stored records
+
+4
+Vector dimensions
+
+2
+Vector indexes
+
+Technologies used
+
+Python
+
+NumPy
+
+Pandas
+
+PostgreSQL
+
+pgvector
+
+Docker
+
+psycopg
+
+Complete project workflow
+Financial Dataset
+
+25,000 synthetic financial records
+
+Feature Extraction
+
+Four numerical financial features
+
+Vector Preparation
+
+Standardization and four-dimensional vectors
+
+PostgreSQL + pgvector
+
+24,800 stored vectors
+
+Vector Indexing and Optimization
+
+HNSW and IVFFlat
+
+Financial Vector Search Application
+
+Find similar financial records
+
+The most important concept to remember
+Your project does not predict future stock prices. It demonstrates how numerical financial patterns can be represented as vectors, stored in a vector-enabled relational database, and compared to find similar historical records.
+
+In one sentence: You built a financial vector search system that converts financial features into standardized numerical vectors, stores them using PostgreSQL and pgvector, and retrieves similar records efficiently using vector similarity metrics and ANN indexes.
